@@ -6,101 +6,158 @@
 <title>Actualización de Waevo · Próximamente: TODO desbloqueado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #2438f5;
-    --ink: #f2f4ff;
-    --soft: #c9d0ff;
-    --sun: #ffd400;
-    --deep: #0e1aa8;
-    --line: rgba(242, 244, 255, .25);
+    --bg: #07041a;
+    --panel: #120b2e;
+    --violet: #8b5cff;
+    --cyan: #22e4ff;
+    --pink: #ff2e88;
+    --ink: #eef0ff;
+    --soft: #a9a6d6;
+    --edge: rgba(139, 92, 255, .45);
+    --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(139, 92, 255, .35), transparent 60%),
+      radial-gradient(700px 500px at 100% 20%, rgba(255, 46, 136, .18), transparent 60%),
+      linear-gradient(rgba(139, 92, 255, .07) 1px, transparent 1px) 0 0 / 100% 40px,
+      linear-gradient(90deg, rgba(139, 92, 255, .07) 1px, transparent 1px) 0 0 / 40px 100%,
+      var(--bg);
     color: var(--ink);
-    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: "Chakra Petch", system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 1.0625rem;
     line-height: 1.55;
     min-height: 100vh;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 56px 24px 72px; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 22px 72px; }
 
+  .tag {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--pink);
+    color: #fff;
+    font-weight: 700;
+    font-size: .9rem;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
   h1 {
-    margin: 0;
-    font-size: clamp(2.2rem, 8vw, 4.5rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -.02em;
+    margin: 22px 0 0;
+    font-family: Orbitron, "Chakra Petch", sans-serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 8vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: .01em;
+    text-shadow: 0 0 28px rgba(34, 228, 255, .45);
+    animation: glitch .6s steps(2, end) 1;
   }
   h2.soon {
     margin: 14px 0 0;
-    font-size: clamp(1.4rem, 4.6vw, 2.4rem);
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--sun);
+    font-size: clamp(1.3rem, 4.4vw, 2rem);
+    font-weight: 700;
+    color: var(--cyan);
   }
 
   /* Cuenta atrás */
-  .timer { margin-top: 44px; }
-  .digits { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 2.5vw, 20px); }
+  .timer { margin-top: 40px; }
+  .digits { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 2.5vw, 18px); }
   .unit { text-align: center; }
   .num {
     display: block;
-    background: var(--ink);
-    color: var(--deep);
-    border-radius: 16px;
-    font-size: clamp(2.8rem, 15vw, 6.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    padding: .08em 0 .12em;
+    position: relative;
+    background: linear-gradient(180deg, #1b1050, var(--panel));
+    color: var(--ink);
+    font-family: Orbitron, sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.3rem, 12vw, 5.5rem);
+    line-height: 1.25;
     font-variant-numeric: tabular-nums;
+    clip-path: var(--cut);
+    box-shadow: inset 0 0 0 2px var(--edge), inset 0 -4px 0 var(--violet);
+    text-shadow: 0 0 22px rgba(34, 228, 255, .7);
   }
   .label { display: block; margin-top: 8px; color: var(--soft); font-size: .95rem; }
-  .bar { height: 8px; border-radius: 8px; background: var(--line); margin-top: 28px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width 1s linear; }
+
+  .bar {
+    height: 14px;
+    margin-top: 26px;
+    background: var(--panel);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: repeating-linear-gradient(90deg, var(--cyan) 0 10px, transparent 10px 13px);
+    box-shadow: 0 0 14px var(--cyan);
+    transition: width 1s linear;
+  }
   .note { margin: 12px 0 0; color: var(--soft); }
 
   /* Qué desbloquea */
-  .more { margin-top: 64px; }
-  .more h3 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; }
-  .more > p { margin: 0 0 20px; color: var(--soft); max-width: 60ch; }
-  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .more { margin-top: 60px; }
+  .more h3 { margin: 0 0 6px; font-family: Orbitron, sans-serif; font-size: 1.35rem; font-weight: 700; }
+  .more > p { margin: 0 0 22px; color: var(--soft); max-width: 60ch; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   li {
     display: grid;
-    grid-template-columns: 36px 1fr auto;
+    grid-template-columns: 40px 1fr auto;
     gap: 16px;
     align-items: center;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 18px 22px;
+    background: var(--panel);
+    clip-path: var(--cut);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    border-left: 4px solid var(--pink);
   }
-  li strong { display: block; font-size: 1.25rem; font-weight: 800; }
-  li span.desc { color: var(--soft); font-size: .98rem; }
-  .lock { color: var(--sun); }
+  li strong { display: block; font-size: 1.2rem; font-weight: 700; }
+  li .desc { color: var(--soft); font-size: .96rem; }
+  .lock { color: var(--pink); }
   .lock .shackle { transform-box: fill-box; transform-origin: right bottom; transition: transform .5s ease; }
-  .status { font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--soft); }
+  .status {
+    padding: 4px 12px;
+    font-size: .88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--pink);
+    border: 1px solid var(--pink);
+  }
   .status .on { display: none; }
-  .unlocked .status .off { display: none; }
-  .unlocked .status .on { display: inline; color: var(--sun); }
+  .unlocked li { border-left-color: var(--cyan); }
+  .unlocked .lock { color: var(--cyan); }
   .unlocked .lock .shackle { transform: translateY(-3px) rotate(-28deg); }
+  .unlocked .status { color: var(--cyan); border-color: var(--cyan); }
+  .unlocked .status .off { display: none; }
+  .unlocked .status .on { display: inline; }
 
-  footer { margin-top: 56px; color: var(--soft); font-size: .9rem; }
+  footer { margin-top: 52px; color: var(--soft); font-size: .9rem; }
 
+  @keyframes glitch {
+    0%   { transform: translate(0); text-shadow: 3px 0 var(--pink), -3px 0 var(--cyan); }
+    40%  { transform: translate(-4px, 1px); text-shadow: -3px 0 var(--pink), 3px 0 var(--cyan); }
+    70%  { transform: translate(3px, -1px); }
+    100% { transform: translate(0); }
+  }
   @media (max-width: 480px) {
     main { padding-top: 40px; }
-    li { grid-template-columns: 32px 1fr; }
-    .status { grid-column: 2; }
+    li { grid-template-columns: 32px 1fr; padding: 16px; }
+    .status { grid-column: 2; justify-self: start; }
   }
   @media (prefers-reduced-motion: reduce) {
+    h1 { animation: none; }
     .bar i, .lock .shackle { transition: none; }
   }
 </style>
 </head>
 <body>
 <main>
+  <span class="tag">Nueva actualización</span>
   <h1>Actualización de Waevo</h1>
   <h2 class="soon" id="headline">Próximamente: TODO desbloqueado</h2>
 
@@ -119,17 +176,17 @@
     <p>Todo lo que hasta ahora estaba bloqueado se abrirá de golpe, sin pasos extra por tu parte. Esto es lo que cambia:</p>
     <ul>
       <li>
-        <svg class="lock" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
+        <svg class="lock" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
         <div><strong>TikTok</strong><span class="desc">Acceso completo, sin bloqueos.</span></div>
         <span class="status"><span class="off">Bloqueado</span><span class="on">Desbloqueado</span></span>
       </li>
       <li>
-        <svg class="lock" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
+        <svg class="lock" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
         <div><strong>YouTube</strong><span class="desc">Vídeos, directos y canales sin límites.</span></div>
         <span class="status"><span class="off">Bloqueado</span><span class="on">Desbloqueado</span></span>
       </li>
       <li>
-        <svg class="lock" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
+        <svg class="lock" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path class="shackle" d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>
         <div><strong>Todo lo demás</strong><span class="desc">Cualquier otra web o app que antes no se abría.</span></div>
         <span class="status"><span class="off">Bloqueado</span><span class="on">Desbloqueado</span></span>
       </li>
@@ -140,23 +197,19 @@
 </main>
 
 <script>
-  // Duración de la cuenta atrás: 22 horas.
+  // Hora de lanzamiento FIJA: igual para todos los visitantes (1 dic 2026, 18:13:09 UTC).
+  // Para cambiarla, edita esta línea (formato ISO con zona horaria).
+  var TARGET = new Date("2026-12-01T18:13:09Z").getTime();
   var TOTAL = 22 * 60 * 60 * 1000;
-  // Opcional: fecha fija para todos los visitantes, p. ej. "2026-12-01T20:00:00+01:00".
-  // Si es null, la cuenta atrás empieza en 22 h la primera vez que se abre la página
-  // y se guarda en el navegador para que no se reinicie al recargar.
-  var FIXED_TARGET = null;
 
-  var target = null;
-  if (FIXED_TARGET) {
-    target = new Date(FIXED_TARGET).getTime();
-  } else {
-    try { target = Number(localStorage.getItem("waevo-target")) || null; } catch (e) {}
-    if (!target) {
-      target = Date.now() + TOTAL;
-      try { localStorage.setItem("waevo-target", String(target)); } catch (e) {}
-    }
-  }
+  // Corrige relojes mal puestos usando la hora del servidor (si está disponible).
+  var offset = 0;
+  try {
+    fetch(location.href, { method: "HEAD", cache: "no-store" }).then(function (r) {
+      var d = r.headers.get("Date");
+      if (d) { offset = new Date(d).getTime() - Date.now(); tick(); }
+    }).catch(function () {});
+  } catch (e) {}
 
   var h = document.getElementById("h"),
       m = document.getElementById("m"),
@@ -168,7 +221,7 @@
   function pad(n) { return String(n).padStart(2, "0"); }
 
   function tick() {
-    var left = Math.max(0, target - Date.now());
+    var left = Math.max(0, TARGET - (Date.now() + offset));
     var secs = Math.ceil(left / 1000);
     h.textContent = pad(Math.floor(secs / 3600));
     m.textContent = pad(Math.floor(secs % 3600 / 60));
