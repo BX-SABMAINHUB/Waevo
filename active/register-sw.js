@@ -1,18 +1,28 @@
 "use strict";
 
-const stockSW = "/active/uv-sw.js";
 const swAllowedHostnames = ["localhost", "127.0.0.1"];
 
 async function registerSW() {
-  if (location.protocol !== "https:" && !swAllowedHostnames.includes(location.hostname))
-    throw new Error("Service workers cannot be registered without https.");
+  if (
+    location.protocol !== "https:" &&
+    !swAllowedHostnames.includes(location.hostname)
+  ) {
+    throw new Error("Los Service Workers requieren HTTPS.");
+  }
 
-  if (!navigator.serviceWorker)
-    throw new Error("Your browser doesn't support service workers.");
+  if (!("serviceWorker" in navigator)) {
+    throw new Error("Este navegador no admite Service Workers.");
+  }
 
-  await navigator.serviceWorker.register(stockSW, {
-    scope: __uv$config.prefix,
-  });
+  const registration = await navigator.serviceWorker.register(
+    "/active/uv/uv.sw.js",
+    { scope: "/active/" }
+  );
+
+  await navigator.serviceWorker.ready;
+  console.log("Service Worker registrado:", registration.scope);
 }
 
-registerSW();
+registerSW().catch((error) => {
+  console.error("No se pudo registrar el Service Worker:", error);
+});
