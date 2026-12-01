@@ -88,6 +88,14 @@ body{margin:0;padding:0;background:radial-gradient(1200px 800px at 12% -10%,rgba
 .owner-extra-bar input{padding:8px 12px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;color:white;font-family:inherit;font-size:12px;flex:1;min-width:200px}
 .owner-extra-bar button{padding:8px 16px;border-radius:8px;background:rgba(255,179,71,0.15);border:1px solid rgba(255,179,71,0.35);color:var(--warning);font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
 .owner-extra-bar button:hover{background:rgba(255,179,71,0.3)}
+.owner-bypass-tools{padding:12px 24px;background:rgba(255,179,71,0.025);border-bottom:1px solid rgba(255,179,71,0.14)}
+.owner-bypass-title{font-size:12px;font-weight:800;color:var(--warning);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.owner-bypass-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.owner-bypass-row input{min-width:220px;flex:1;padding:9px 12px;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;color:white;font:inherit;font-size:12px}
+.owner-bypass-row button{padding:9px 13px;border-radius:8px;background:rgba(255,179,71,.15);border:1px solid rgba(255,179,71,.35);color:var(--warning);font-weight:700;cursor:pointer;font:inherit;font-size:12px}
+.owner-bypass-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.owner-bypass-item{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 8px 5px 10px;border:1px solid rgba(255,179,71,.24);border-radius:7px;background:rgba(255,179,71,.07);font:11px ui-monospace,monospace;color:#f5d9a8;overflow-wrap:anywhere}
+.owner-bypass-item button{flex:none;padding:2px 6px;border:0;background:transparent;color:#ff8790;cursor:pointer;font-size:14px}
 .mic-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:11.5px;font-weight:700;letter-spacing:0.3px;transition:0.2s;cursor:pointer;border:1px solid;font-family:inherit}
 .mic-chip.off{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);color:var(--text-muted)}
 .mic-chip.ready{background:rgba(34,224,138,0.12);border-color:rgba(34,224,138,0.35);color:var(--success)}
@@ -671,6 +679,14 @@ body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
         <button onclick="adminPages.scheduleRedirect()"><i class="fas fa-clock"></i> Redirigir en 30s</button>
         <button onclick="adminPages.exportLogs()"><i class="fas fa-file-export"></i> Exportar logs</button>
     </div>
+    <section class="owner-bypass-tools" aria-label="Dominios sin proxy">
+        <div class="owner-bypass-title"><i class="fas fa-route"></i> Navegación directa (sin proxy)</div>
+        <div class="owner-bypass-row">
+            <input id="ow-bypass-domain" type="url" inputmode="url" placeholder="https://ejemplo.com" aria-label="Dominio para excluir del proxy">
+            <button type="button" onclick="adminPages.addProxyBypass()"><i class="fas fa-plus"></i> Añadir dominio</button>
+        </div>
+        <div class="owner-bypass-list" id="ow-bypass-list" aria-live="polite"></div>
+    </section>
     <div class="admin-page-tabs">
         <button class="admin-tab active" data-tab="users" onclick="adminPages.switchTab('OWNER','users')"><i class="fas fa-users"></i> Usuarios</button>
         <button class="admin-tab" data-tab="audit" onclick="adminPages.switchTab('OWNER','audit')"><i class="fas fa-clipboard-list"></i> Auditoría</button>
@@ -727,6 +743,31 @@ const LAZARUS_PATTERNS = [
     'lazarusfilter','.lazarus.','/lazarus/','lazarus.app'
 ];
 
+const PROXY_BYPASS_STORAGE_KEY='waevo_proxy_bypass_origins';
+function getProxyBypassOrigins(){
+    try{
+        const value=JSON.parse(localStorage.getItem(PROXY_BYPASS_STORAGE_KEY)||'[]');
+        return Array.isArray(value)?value.filter(item=>typeof item==='string'):[];
+    }catch(e){return []}
+}
+function normalizeProxyBypassOrigin(value){
+    const raw=String(value||'').trim();
+    if(!/^https:\/\//i.test(raw))throw new Error('Introduce la dirección completa empezando por https://');
+    const parsed=new URL(raw);
+    if(parsed.protocol!=='https:'||!parsed.hostname||parsed.username||parsed.password)throw new Error('Introduce un dominio HTTPS válido.');
+    return parsed.origin.toLowerCase();
+}
+function isProxyBypassUrl(value){
+    try{
+        const target=new URL(value);
+        if(target.protocol!=='https:')return false;
+        return getProxyBypassOrigins().some(origin=>{
+            const allowed=new URL(origin);
+            return target.port===allowed.port && (target.hostname===allowed.hostname||target.hostname.endsWith('.'+allowed.hostname));
+        });
+    }catch(e){return false}
+}
+
 /* ═══════ PROXY SYSTEM ═══════ */
 const proxySystem = {
     _enabled:true,_ready:false,_prefix:null,
@@ -762,7 +803,7 @@ const proxySystem = {
         return false
     },
     isGoogle(url){try{return /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/i.test(new URL(url,location.href).hostname)}catch(e){return false}},
-    needsProxy(url){return (this._enabled||this.isGoogle(url))&&!this.isLocal(url)},
+    needsProxy(url){if(isProxyBypassUrl(url))return false;return (this._enabled||this.isGoogle(url))&&!this.isLocal(url)},
     wrap(url){
         if(!this._ready)return url;
         try{return this._prefix+self.__uv$config.encodeUrl(url)}catch(e){return url}
@@ -983,7 +1024,15 @@ const searchEngines = {
 };
 
 function getSearchEngine(){
-    const saved=localStorage.getItem('waevo_search_engine');
+    const migrationKey='waevo_yandex_default_migrated';
+    let saved=localStorage.getItem('waevo_search_engine');
+    if(localStorage.getItem(migrationKey)!=='1'){
+        if(!saved || saved==='google'){
+            saved='yandex';
+            localStorage.setItem('waevo_search_engine',saved);
+        }
+        localStorage.setItem(migrationKey,'1');
+    }
     if(saved && searchEngines[saved]) return saved;
     return 'yandex';
 }
@@ -1114,6 +1163,9 @@ class BrowserEngine {
                 if(!href||href.startsWith('about:'))return;
                 const realUrl=proxySystem.decodeUrl(href);
                 if(!realUrl||realUrl.startsWith('about:')||!realUrl.startsWith('http'))return;
+                if(isProxyBypassUrl(realUrl)&&href!==realUrl){
+                    frame.src=realUrl;
+                }
                 if(realUrl===tab.url)return;
                 if(this._expectedUrls.has(realUrl))return;
                 if(Date.now()<this._suppressTrackingUntil)return;
@@ -1763,7 +1815,7 @@ class BrowserEngine {
                         document.cookie=name+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
                     }
                 });
-                const keep=['waevo_proxy_enabled','waevo_search_engine','waevo_home_url','waevo_fab_pos','waevo_show_favicons'];
+                const keep=['waevo_proxy_enabled','waevo_search_engine','waevo_home_url','waevo_fab_pos','waevo_show_favicons',PROXY_BYPASS_STORAGE_KEY];
                 const toRemove=[];
                 for(let i=0;i<localStorage.length;i++){
                     const k=localStorage.key(i);
@@ -2121,7 +2173,53 @@ const adminPages = {
         document.getElementById('waevo-fab').style.display=''
     },
     showAN(){this._currentRole='AN';this._setup();document.getElementById('admin-page-an').classList.add('active');document.getElementById('admin-page-owner').classList.remove('active');this.hideBrowser()},
-    showOwner(){this._currentRole='OWNER';this._setup();document.getElementById('admin-page-owner').classList.add('active');document.getElementById('admin-page-an').classList.remove('active');this.hideBrowser()},
+    showOwner(){this._currentRole='OWNER';this._setup();this.renderProxyBypassList();const bypassInput=document.getElementById('ow-bypass-domain');if(bypassInput&&!bypassInput.dataset.bound){bypassInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();this.addProxyBypass()}});bypassInput.dataset.bound='1'}document.getElementById('admin-page-owner').classList.add('active');document.getElementById('admin-page-an').classList.remove('active');this.hideBrowser()},
+    renderProxyBypassList(){
+        const list=document.getElementById('ow-bypass-list');
+        if(!list)return;
+        const origins=getProxyBypassOrigins();
+        list.replaceChildren();
+        if(!origins.length){
+            const empty=document.createElement('span');
+            empty.className='owner-bypass-item';
+            empty.textContent='No hay dominios excluidos; todo el tráfico externo usa proxy.';
+            list.appendChild(empty);
+            return;
+        }
+        origins.forEach(origin=>{
+            const item=document.createElement('span');
+            item.className='owner-bypass-item';
+            const label=document.createElement('span');
+            label.textContent=origin;
+            const remove=document.createElement('button');
+            remove.type='button';
+            remove.textContent='×';
+            remove.title='Quitar '+origin+' de navegación directa';
+            remove.setAttribute('aria-label',remove.title);
+            remove.addEventListener('click',()=>this.removeProxyBypass(origin));
+            item.append(label,remove);
+            list.appendChild(item);
+        });
+    },
+    addProxyBypass(){
+        const input=document.getElementById('ow-bypass-domain');
+        if(!input)return;
+        let origin;
+        try{origin=normalizeProxyBypassOrigin(input.value)}catch(error){ui.showToast(error.message);input.focus();return}
+        const origins=getProxyBypassOrigins();
+        if(origins.includes(origin)){ui.showToast('Ese dominio ya está en la lista.');return}
+        origins.push(origin);
+        localStorage.setItem(PROXY_BYPASS_STORAGE_KEY,JSON.stringify(origins));
+        input.value='';
+        this.renderProxyBypassList();
+        ui.showToast('Dominio añadido: se abrirá directamente dentro de Waevo.');
+    },
+    removeProxyBypass(origin){
+        const origins=getProxyBypassOrigins().filter(item=>item!==origin);
+        localStorage.setItem(PROXY_BYPASS_STORAGE_KEY,JSON.stringify(origins));
+        this.renderProxyBypassList();
+        ui.showToast('Dominio eliminado; volverá a usar el proxy.');
+    },
     exit(){
         document.getElementById('admin-page-an').classList.remove('active');
         document.getElementById('admin-page-owner').classList.remove('active');
