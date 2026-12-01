@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagnóstico de rutas Waevo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #101318;
+      color: #eef2f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 8px;
+    }
+
+    p {
+      color: #b6c0cc;
+      line-height: 1.5;
+    }
+
+    .meta {
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #303741;
+    }
+
+    th {
+      color: #aeb9c6;
+      font-size: 0.9rem;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+      color: #8be9fd;
+    }
+
+    .ok {
+      color: #52df9a;
+      font-weight: 700;
+    }
+
+    .bad {
+      color: #ff7b82;
+      font-weight: 700;
+    }
+
+    .wait {
+      color: #ffd166;
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 10px 14px;
+      border: 1px solid #526171;
+      border-radius: 6px;
+      color: inherit;
+      background: #202832;
+      cursor: pointer;
+    }
+
+    #summary {
+      padding: 12px 14px;
+      border-left: 3px solid #728096;
+      background: #191f27;
+    }
+  </style>
+</head>
+<body>
+  <h1>Diagnóstico de rutas Waevo</h1>
+  <p class="meta">Origen examinado: <code id="origin"></code></p>
+  <p>
+    Esta página comprueba si el servidor publica los archivos solicitados.
+    No puede inspeccionar directamente el sistema de archivos de Render ni
+    reparar las rutas.
+  </p>
+
+  <p id="summary" class="wait">Comprobando rutas…</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Ruta</th>
+        <th>Estado</th>
+        <th>Tipo de contenido</th>
+      </tr>
+    </thead>
+    <tbody id="results"></tbody>
+  </table>
+
+  <button id="refresh" type="button">Volver a comprobar</button>
+
+  <script>
+    const files = [
+      "uv/uv.bundle.js",
+      "uv/uv.config.js",
+      "uv/uv.handler.js",
+      "uv/uv.client.js",
+      "uv/uv.sw.js",
+      "active/uv/uv.bundle.js",
+      "active/uv/uv.config.js",
+      "active/uv/uv.handler.js",
+      "active/uv/uv.client.js",
+      "active/uv/uv.sw.js"
+    ];
+
+    document.getElementById("origin").textContent = location.origin;
+
+    async function check(path) {
+      const url = new URL("/" + path, location.origin);
+      const row = document.createElement("tr");
+      const pathCell = document.createElement("td");
+      const stateCell = document.createElement("td");
+      const typeCell = document.createElement("td");
+
+      const code = document.createElement("code");
+      code.textContent = url.pathname;
+      pathCell.append(code);
+
+      stateCell.className = "wait";
+      stateCell.textContent = "Comprobando…";
+      typeCell.textContent = "—";
+      row.append(pathCell, stateCell, typeCell);
+      document.getElementById("results").append(row);
+
+      try {
+        const response = await fetch(url.href, {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        const contentType =
+          response.headers.get("content-type") || "(no indicado)";
+        const body = await response.text();
+
+        typeCell.textContent = contentType;
+
+        if (
+          response.ok &&
+          /javascript|ecmascript/i.test(contentType)
+        ) {
+          stateCell.className = "ok";
+          stateCell.textContent = response.status + " · JavaScript";
+        } else {
+          stateCell.className = "bad";
+          stateCell.textContent =
+            response.status +
+            (response.ok
+              ? " · No parece JavaScript"
+              : " · No encontrado/error");
+
+          if (
+            body.trim().startsWith("<!doctype") ||
+            body.trim().startsWith("<html")
+          ) {
+            typeCell.textContent += " (posible página fallback/404)";
+          }
+        }
+      } catch (error) {
+        stateCell.className = "bad";
+        stateCell.textContent = "Error de red/CORS";
+        typeCell.textContent = error.message;
+      }
+    }
+
+    async function run() {
+      const results = document.getElementById("results");
+      const summary = document.getElementById("summary");
+
+      results.replaceChildren();
+      summary.className = "wait";
+      summary.textContent = "Comprobando rutas…";
+
+      await Promise.all(files.map(check));
+
+      function routeWorks(path) {
+        const row = [...results.rows].find(
+          (item) => item.cells[0].textContent === "/" + path
+        );
+
+        return row && row.cells[1].className === "ok";
+      }
+
+      const rootWorks =
+        routeWorks("uv/uv.bundle.js") &&
+        routeWorks("uv/uv.config.js") &&
+        routeWorks("uv/uv.handler.js");
+
+      const activeWorks =
+        routeWorks("active/uv/uv.bundle.js") &&
+        routeWorks("active/uv/uv.config.js") &&
+        routeWorks("active/uv/uv.handler.js");
+
+      if (rootWorks) {
+        summary.className = "ok";
+        summary.textContent =
+          "La ruta /uv/ funciona para los tres scripts principales.";
+      } else if (activeWorks) {
+        summary.className = "bad";
+        summary.textContent =
+          "Los scripts existen bajo /active/uv/, pero no bajo /uv/. " +
+          "Configura el servidor para publicar active/ como raíz, " +
+          "o ajusta la ruta base del cliente.";
+      } else {
+        summary.className = "bad";
+        summary.textContent =
+          "No se encontró un conjunto completo de scripts en estas rutas. " +
+          "Verifica qué carpeta y commit está desplegando Render.";
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", run);
+    run();
+  </script>
+</body>
+</html>
