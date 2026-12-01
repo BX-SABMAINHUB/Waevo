@@ -567,7 +567,7 @@ body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
         <input type="text" class="start-search" id="start-search-input" placeholder="Busca en la web sin límites..." onkeypress="if(event.key==='Enter') browser.navigate(this.value)">
         <div class="quick-links">
             <div class="q-link" onclick="browser.navigate('https://101games.io')"><i class="fas fa-gamepad q-icon" style="color:#00e5ff"></i><span class="q-text">101games</span></div>
-            <div class="q-link" onclick="browser.openGooglePublic()"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
+            <div class="q-link" onclick="browser.openGoogleFullscreen()"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
             <div class="q-link" onclick="browser.navigate('https://es.wikipedia.org')"><i class="fab fa-wikipedia-w q-icon" style="color:#ffffff"></i><span class="q-text">Wikipedia</span></div>
             <div class="q-link" onclick="browser.navigate('https://web.cloudmoonapp.com/')"><i class="fas fa-cloud q-icon" style="color:#54d6ff"></i><span class="q-text">CloudMoon</span></div>
         </div>
@@ -611,7 +611,7 @@ body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
     <div class="drawer-header"><h3><i class="fas fa-cog"></i> Menú Waevo</h3><button class="icon-btn" onclick="floatingPanel.close()"><i class="fas fa-times"></i></button></div>
     <div class="drawer-content">
         <div class="drawer-section-title">Navegación</div>
-        <button class="drawer-btn" onclick="floatingPanel.close();browser.openGooglePublic()"><i class="fab fa-google" style="color:#4285f4"></i> Google</button>
+        <button class="drawer-btn" onclick="floatingPanel.close();browser.openGoogleFullscreen()"><i class="fab fa-google" style="color:#4285f4"></i> Google</button>
         <button class="drawer-btn" onclick="floatingPanel.close();browser.newTab()"><i class="fas fa-plus"></i> Nueva pestaña</button>
         <button class="drawer-btn" onclick="floatingPanel.close();ui.togglePanel('history')"><i class="fas fa-clock-rotate-left"></i> Historial</button>
         <button class="drawer-btn" onclick="floatingPanel.close();ui.togglePanel('updates')"><i class="fas fa-bolt"></i> Actualizaciones</button>
@@ -761,7 +761,8 @@ const proxySystem = {
         }catch(e){}
         return false
     },
-    needsProxy(url){return this._enabled&&!this.isLocal(url)},
+    isGoogle(url){try{return /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/i.test(new URL(url,location.href).hostname)}catch(e){return false}},
+    needsProxy(url){return (this._enabled||this.isGoogle(url))&&!this.isLocal(url)},
     wrap(url){
         if(!this._ready)return url;
         try{return this._prefix+self.__uv$config.encodeUrl(url)}catch(e){return url}
@@ -783,6 +784,7 @@ const proxySystem = {
     },
     getFrameUrl(url){
         if(url&&url.startsWith('waevobrowser://'))return url;
+        if(this.isGoogle(url)&&!this._ready)return 'about:blank';
         return this.needsProxy(url)?this.wrap(url):url
     },
     setEnabled(v){
@@ -1133,22 +1135,7 @@ class BrowserEngine {
             }catch(e){}
         },1000);
     }
-    _isGooglePublicUrl(url){
-        try{
-            const u=new URL(url);
-            const host=u.hostname.toLowerCase();
-            return /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)
-        }catch(e){return false}
-    }
-    openGooglePublic(url='https://www.google.com/'){
-        let target='https://www.google.com/';
-        try{
-            const parsed=new URL(url,target);
-            if(!/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(parsed.hostname.toLowerCase()))throw new Error('URL no es de Google');
-            target=parsed.href;
-        }catch(e){ui.showToast('No se pudo abrir Google');return}
-        window.open(target,'_blank','noopener,noreferrer');
-    }
+    openGoogleFullscreen(){this.navigate('https://www.google.com/')}
     _isTikTokUrl(url){
         try{const host=new URL(url).hostname.toLowerCase();return host==='tiktok.com'||host.endsWith('.tiktok.com')}catch(e){return false}
     }
@@ -1269,10 +1256,7 @@ class BrowserEngine {
             title=q;
         }
         url=this._unwrapGoogleRedirect(url);
-        if(this._isGooglePublicUrl(url)){
-            this.openGooglePublic(url);
-            return
-        }
+        if(proxySystem.isGoogle(url)&&!proxySystem._ready){ui.showToast('Google necesita que el proxy Ultraviolet termine de cargar.');return}
         if(this._isTikTokUrl(url)){url=this._tiktokInternalRoute(url);title='TikTok'}
         t.history=t.history.slice(0,t.historyIndex+1);
         t.history.push(url);
@@ -1300,12 +1284,9 @@ class BrowserEngine {
             default:
                 url=this._buildSearchUrl(q,'web');
         }
+        if(proxySystem.isGoogle(url)&&!proxySystem._ready){ui.showToast('Google necesita que el proxy Ultraviolet termine de cargar.');return}
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
-        if(this._isGooglePublicUrl(url)){
-            this.openGooglePublic(url);
-            return
-        }
         if(this._isTikTokUrl(url)){this.navigate(this._tiktokInternalRoute(url));return}
         t.history=t.history.slice(0,t.historyIndex+1);
         t.history.push(url);
@@ -1318,10 +1299,6 @@ class BrowserEngine {
         return url.includes('duckduckgo.com') || url.includes('bing.com/search') || url.includes('brave.com/search') || url.includes('google.com/search') || url.includes('yahoo.com/search') || url.includes('yandex.com/search') || url.includes('ecosia.org/search') || url.includes('qwant.com') || url.includes('startpage.com') || url.includes('searx.') || url.includes('mojeek.com/search') || url.includes('baidu.com/s') || url.includes('ask.com/web') || url.includes('aol.com/aol/search') || url.includes('lycos.com') || url.includes('swisscows.com')
     }
     loadUrlIntoFrame(url,title,raw){
-        if(this._isGooglePublicUrl(url)){
-            this.openGooglePublic(url);
-            return
-        }
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
         t.url=url;
@@ -1334,10 +1311,6 @@ class BrowserEngine {
             document.getElementById('url-input').value=url;
             this.renderTabs();
             this.updateNavButtons();
-            return;
-        }
-        if(this._isGooglePublicUrl(url)){
-            this.openGooglePublic(url);
             return;
         }
         this._hideInternalPage();
@@ -1400,6 +1373,7 @@ class BrowserEngine {
             this.switchTab(t.id);
             return;
         }
+        if(proxySystem.isGoogle(url)&&!proxySystem._ready){ui.showToast('Google necesita que el proxy Ultraviolet termine de cargar.');return}
         const frame=document.getElementById(`view-${t.id}`);
         if(frame){
             frame.classList.add('active');
@@ -1458,6 +1432,7 @@ class BrowserEngine {
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
         if(t.url.startsWith('waevobrowser://')){this._loadInternalPage(t.url);return}
+        if(proxySystem.isGoogle(t.url)&&!proxySystem._ready){ui.showToast('Google necesita que el proxy Ultraviolet termine de cargar.');return}
         const f=document.getElementById(`view-${this.activeTabId}`);
         if(f)f.src=proxySystem.getFrameUrl(t.url);
         ui.showToast("Recargando...")
@@ -1466,8 +1441,8 @@ class BrowserEngine {
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
         const homeUrl=localStorage.getItem('waevo_home_url')||'about:start';
-        if(this._isGooglePublicUrl(homeUrl)){
-            this.openGooglePublic(homeUrl);
+        if(proxySystem.isGoogle(homeUrl)){
+            this.navigate(homeUrl);
             return;
         }
         t.history=t.history.slice(0,t.historyIndex+1);
