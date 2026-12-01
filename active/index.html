@@ -1525,7 +1525,7 @@ class BrowserEngine {
         let content='',heading='TikTok';
         if(videoMatch){
             const videoId=videoMatch[1];heading='Vídeo de TikTok';
-            content=`<div class="tiktok-player-shell"><iframe class="tiktok-player-frame" src="https://www.tiktok.com/player/v1/${videoId}?music_info=1&description=1" title="Vídeo de TikTok" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="tiktok-caption">Reproductor oficial de TikTok integrado en Waevo.</p>`;
+            content=`<p>El vídeo se abrirá en TikTok para conservar sus controles y reproducción oficiales.</p><a class="tiktok-open-button" href="https://www.tiktok.com/@_/video/${videoId}" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i> Abrir vídeo en TikTok</a>`;
         } else if(profileMatch){
             const handle=profileMatch[1];const profileUrl='https://www.tiktok.com/@'+handle;heading='Perfil de TikTok';
             content=`<div class="tiktok-profile-shell"><blockquote class="tiktok-embed" cite="${profileUrl}" data-unique-id="${handle}" data-embed-type="creator" style="max-width:720px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="${profileUrl}">@${handle}</a></section></blockquote></div><p class="tiktok-caption">Perfil incrustado con el reproductor oficial de TikTok.</p>`;
@@ -2315,5 +2315,29 @@ window.lzPanel=lzPanel;
 window.stopMicAndSend=function(){ui.showToast('Grabación cancelada')};
 window.cancelMic=function(){ui.showToast('Grabación cancelada')};
 </script>
-</body>
+<script>
+/* Registra UV automáticamente. Su alcance cubre /active/go/. */
+(async function registerWaevoServiceWorker() {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    console.error('[Waevo SW] Se requiere HTTPS y soporte de Service Worker.');
+    return;
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.register('/active/uv-sw.js', {
+      scope: '/active/',
+      updateViaCache: 'none'
+    });
+
+    await navigator.serviceWorker.ready;
+    console.info('[Waevo SW] Registrado:', registration.scope);
+
+    if (!navigator.serviceWorker.controller) {
+      console.info('[Waevo SW] Controlará la página tras la próxima recarga.');
+    }
+  } catch (error) {
+    console.error('[Waevo SW] Falló el registro automático:', error);
+  }
+})();
+</script></body>
 </html>
