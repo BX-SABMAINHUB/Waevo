@@ -1,12 +1,13 @@
 "use strict";
 
-const swAllowedHostnames = ["localhost", "127.0.0.1"];
+const SERVICE_WORKER_URL = "/active/uv-sw.js";
+const SERVICE_WORKER_SCOPE = "/active/";
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 
-async function registerSW() {
-  if (
-    location.protocol !== "https:" &&
-    !swAllowedHostnames.includes(location.hostname)
-  ) {
+async function registerServiceWorker() {
+  const isLocalHost = LOCAL_HOSTS.includes(window.location.hostname);
+
+  if (window.location.protocol !== "https:" && !isLocalHost) {
     throw new Error("Los Service Workers requieren HTTPS.");
   }
 
@@ -15,14 +16,21 @@ async function registerSW() {
   }
 
   const registration = await navigator.serviceWorker.register(
-    "/active/uv/uv.sw.js",
-    { scope: "/active/" }
+    SERVICE_WORKER_URL,
+    {
+      scope: SERVICE_WORKER_SCOPE,
+      updateViaCache: "none"
+    }
   );
 
   await navigator.serviceWorker.ready;
-  console.log("Service Worker registrado:", registration.scope);
+
+  console.log("Waevo Service Worker registrado.");
+  console.log("Alcance:", registration.scope);
+
+  return registration;
 }
 
-registerSW().catch((error) => {
-  console.error("No se pudo registrar el Service Worker:", error);
+registerServiceWorker().catch((error) => {
+  console.error("No se pudo registrar el Service Worker de Waevo:", error);
 });
