@@ -457,6 +457,22 @@ iframe.browser-view{position:absolute;inset:0;width:100%;height:100%;box-sizing:
  .tiktok-player-shell{width:min(100%,380px);height:min(68vh,680px);min-height:320px;border-radius:14px}
  .tiktok-profile-shell{min-height:320px}
 }
+/* Navegacion mas comoda y modo de juego */
+.alex-start-page{justify-content:flex-start;padding:clamp(28px,7vh,72px) 20px 36px}
+.start-logo{font-size:clamp(3rem,8vw,5rem);margin:12px 0 24px}
+.quick-links{max-width:760px;margin-top:30px;gap:12px}
+.q-link{width:104px;height:92px;border-radius:14px}
+.start-section-title{width:min(760px,94%);margin:30px 0 10px;color:var(--text-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.start-games{width:min(760px,94%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.start-game-link{min-height:54px;padding:10px 14px;display:flex;align-items:center;gap:11px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.035);color:var(--text-main);text-decoration:none;font-size:13px;font-weight:650;transition:background .18s,border-color .18s,transform .18s}
+.start-game-link i{width:18px;text-align:center;color:var(--accent)}
+.start-game-link:hover{background:rgba(0,229,255,.09);border-color:rgba(0,229,255,.35);transform:translateY(-2px)}
+body.game-mode .browser-chrome{display:none}
+body.game-mode #viewport{position:fixed;inset:0;z-index:6000;background:#000}
+.game-mode-exit{position:absolute;top:14px;right:14px;z-index:7000;width:42px;height:42px;display:none;place-items:center;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(14,18,24,.82);color:white;cursor:pointer;backdrop-filter:blur(10px)}
+body.game-mode .game-mode-exit{display:grid}
+body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
+@media(max-width:600px){.start-games{grid-template-columns:1fr 1fr}.start-game-link{font-size:12px;padding:9px}.quick-links{gap:8px}.q-link{width:78px;height:76px}.q-icon{font-size:23px}}
 </style>
 <script src="./uv/uv.bundle.js" charset="UTF-8"></script>
 <script src="./uv/uv.config.js" charset="UTF-8"></script>
@@ -564,14 +580,15 @@ iframe.browser-view{position:absolute;inset:0;width:100%;height:100%;box-sizing:
             <button class="icon-btn" id="btn-back" onclick="browser.goBack()"><i class="fas fa-arrow-left"></i></button>
             <button class="icon-btn" id="btn-forward" onclick="browser.goForward()"><i class="fas fa-arrow-right"></i></button>
             <button class="icon-btn" onclick="browser.reload()"><i class="fas fa-rotate-right"></i></button>
-            <button class="icon-btn" onclick="browser.goHome()"><i class="fas fa-house"></i></button>
+            <button class="icon-btn" onclick="browser.goHome()" title="Inicio"><i class="fas fa-house"></i></button>
+            <button class="icon-btn" onclick="browser.toggleGameMode()" title="Modo juego (F11)"><i class="fas fa-expand"></i></button>
         </div>
         <div class="omnibox-container">
             <i class="fas fa-shield-halved site-info-icon" id="security-icon" onclick="ui.showToast('Conexión segura establecida.')"></i>
             <input type="text" class="omnibox" id="url-input" placeholder="Buscar o introducir una dirección web...">
             <i class="fas fa-magnifying-glass search-action-icon" onclick="browser.navigate()"></i>
         </div>
-        <div class="nav-controls"><button class="icon-btn" onclick="ui.togglePanel('updates')" title="Actualizaciones"><i class="fas fa-bolt"></i></button></div>
+        <div class="nav-controls"><button class="icon-btn" onclick="ui.togglePanel('history')" title="Historial"><i class="fas fa-clock-rotate-left"></i></button><button class="icon-btn" onclick="ui.togglePanel('updates')" title="Actualizaciones"><i class="fas fa-bolt"></i></button></div>
     </div>
     <div class="search-tools-bar">
         <div class="search-tool" onclick="browser.quickSearch('web')"><i class="fas fa-globe"></i> Todo</div>
@@ -591,11 +608,21 @@ iframe.browser-view{position:absolute;inset:0;width:100%;height:100%;box-sizing:
         <input type="text" class="start-search" id="start-search-input" placeholder="Busca en la web sin límites..." onkeypress="if(event.key==='Enter') browser.navigate(this.value)">
         <div class="quick-links">
             <div class="q-link" onclick="browser.navigate('https://101games.io')"><i class="fas fa-gamepad q-icon" style="color:#00e5ff"></i><span class="q-text">101games</span></div>
-            <div class="q-link" onclick="browser.navigate('https://www.google.com')"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
+            <div class="q-link" onclick="browser.openGoogleFullscreen()"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
             <div class="q-link" onclick="browser.navigate('https://es.wikipedia.org')"><i class="fab fa-wikipedia-w q-icon" style="color:#ffffff"></i><span class="q-text">Wikipedia</span></div>
             <div class="q-link" onclick="browser.navigate('https://web.cloudmoonapp.com/')"><i class="fas fa-cloud q-icon" style="color:#54d6ff"></i><span class="q-text">CloudMoon</span></div>
         </div>
+        <div class="start-section-title">Jugar ahora</div>
+        <div class="start-games">
+            <a class="start-game-link" href="https://play.geforcenow.com/" onclick="browser.openGame(this.href);return false"><i class="fas fa-gamepad"></i> GeForce NOW</a>
+            <a class="start-game-link" href="https://www.crazygames.com/" onclick="browser.openGame(this.href);return false"><i class="fas fa-bolt"></i> CrazyGames</a>
+            <a class="start-game-link" href="https://poki.com/" onclick="browser.openGame(this.href);return false"><i class="fas fa-puzzle-piece"></i> Poki</a>
+            <a class="start-game-link" href="https://www.miniclip.com/" onclick="browser.openGame(this.href);return false"><i class="fas fa-table-tennis-paddle-ball"></i> Miniclip</a>
+            <a class="start-game-link" href="https://www.roblox.com/" onclick="browser.openGame(this.href);return false"><i class="fas fa-cubes"></i> Roblox</a>
+            <a class="start-game-link" href="https://www.minecraft.net/" onclick="browser.openGame(this.href);return false"><i class="fas fa-cube"></i> Minecraft</a>
+        </div>
     </div>
+    <button class="game-mode-exit" type="button" title="Salir del modo juego (Esc)" aria-label="Salir del modo juego" onclick="browser.toggleGameMode(false)"><i class="fas fa-compress"></i></button>
     <div id="search-fallback-bar">
         <span><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> ¿Problemas con la búsqueda?</span>
         <button class="ddg" onclick="browser.tryDuckDuckGo()"><i class="fas fa-duck"></i> DuckDuckGo</button>
@@ -1099,12 +1126,17 @@ class BrowserEngine {
         this._expectedUrls=new Set();
         this._suppressTrackingUntil=0;
         this._pollInterval=null;
+        this._gameMode=false;
     }
     init(){
         if(this._initialized) return;
         this._initialized=true;
         this.newTab();
         document.getElementById('url-input').addEventListener('keypress',e=>{if(e.key==='Enter')this.navigate()});
+        document.addEventListener('keydown',e=>{
+            if(e.key==='Escape'&&this._gameMode){this.toggleGameMode(false);return}
+            if(e.key==='F11'){e.preventDefault();this.toggleGameMode()}
+        });
         try{ui.renderHistory()}catch(e){}
         this._startUrlPolling();
     }
@@ -1170,6 +1202,22 @@ class BrowserEngine {
     _tiktokInternalRoute(url){return 'waevobrowser://tiktok?url='+encodeURIComponent(url)}
     openGoogleFullscreen(){
         this.navigate('waevobrowser://google-search');
+    }
+    openGame(url){
+        this.newTab(url);
+        this.toggleGameMode(true);
+    }
+    toggleGameMode(force){
+        const next=typeof force==='boolean'?force:!this._gameMode;
+        const tab=this.tabs.find(item=>item.id===this.activeTabId);
+        if(next&&(!tab||tab.url==='about:start'||tab.url.startsWith('waevobrowser://'))){
+            ui.showToast('Abre un juego o una página antes de activar el modo juego');
+            return;
+        }
+        this._gameMode=next;
+        document.body.classList.toggle('game-mode',next);
+        const button=document.querySelector('.nav-toolbar button[title^="Modo juego"] i');
+        if(button)button.className=next?'fas fa-compress':'fas fa-expand';
     }
     _isUrl(i){
         if(!i)return false;
@@ -1678,7 +1726,7 @@ class BrowserEngine {
 
             <div class="settings-block">
                 <h2 class="settings-block-title"><i class="fab fa-google"></i> Google integrado</h2>
-                <p class="settings-block-desc">Configura un ID CX de Google Programmable Search Engine para mostrar resultados dentro de las pestanas Waevo.</p>
+                <p class="settings-block-desc">Google bloquea la carga de google.com en un iframe. Waevo integra los resultados mediante el elemento oficial de Programmable Search, sin el error de X-Frame-Options.</p>
                 <div class="settings-row">
                     <div class="settings-row-info">
                         <div class="settings-row-title">ID del buscador (CX)</div>
