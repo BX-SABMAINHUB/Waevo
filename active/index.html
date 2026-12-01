@@ -793,7 +793,7 @@ const proxySystem = {
     }
 };
 
-/* ═══════ SEARCH ENGINES — 16 total, Google por defecto ═══════ */
+/* ═══════ SEARCH ENGINES — 16 total, Yandex por defecto ═══════ */
 const searchEngines = {
     google:{
         name:'Google',emoji:'🔍',
@@ -985,7 +985,7 @@ const searchEngines = {
 function getSearchEngine(){
     const saved=localStorage.getItem('waevo_search_engine');
     if(saved && searchEngines[saved]) return saved;
-    return 'google';
+    return 'yandex';
 }
 function getShowFavicons(){
     return localStorage.getItem('waevo_show_favicons')!=='0';
@@ -1172,7 +1172,7 @@ class BrowserEngine {
     }
     _buildSearchUrl(q,mode='web'){
         const key=getSearchEngine();
-        const engine=searchEngines[key]||searchEngines.google;
+        const engine=searchEngines[key]||searchEngines.yandex;
         return engine.build(q,mode);
     }
     _optimizeUrl(url){
