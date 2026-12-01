@@ -369,8 +369,6 @@ iframe.browser-view{position:absolute;inset:0;display:none;box-sizing:border-box
 iframe.browser-view.active{display:block}
 .waevo-internal-page{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;overscroll-behavior:contain}
 .waevo-internal-page .settings-wrap{width:100%}
-.waevo-internal-page .google-search-wrap{max-width:1280px}
-#waevo-google-cse{width:100%;min-height:min(680px,calc(100dvh - 230px));box-sizing:border-box;overflow-x:hidden}
 @media(max-width:768px){
     .tabs-bar{height:42px;flex-basis:42px;padding:0 8px}
     .tab{min-width:112px;max-width:180px;padding:9px 10px}
@@ -379,27 +377,6 @@ iframe.browser-view.active{display:block}
     .omnibox{height:38px;padding-left:38px;padding-right:38px;font-size:12.5px}
     .search-tools-bar{height:38px;flex-basis:38px;padding:0 14px;gap:18px}
     .waevo-internal-page{padding:18px 12px}
-    .waevo-internal-page .google-search-wrap{max-width:100%}
-    #waevo-google-cse{min-height:calc(100dvh - 260px);padding:8px}
-}
-/* Presentacion limpia y adaptable de la busqueda integrada */
-.waevo-internal-page.google-page{padding:clamp(14px,2vw,28px);background:linear-gradient(180deg,#f6f8fb,#edf1f6);color:#202124}
-.waevo-internal-page.google-page .google-search-wrap{width:100%;max-width:1360px;margin:0 auto}
-.waevo-internal-page.google-page .settings-hero{margin-bottom:14px}
-.waevo-internal-page.google-page .settings-hero-icon{width:54px;height:54px;margin-bottom:10px;border-radius:16px;font-size:24px;box-shadow:0 6px 18px rgba(0,100,255,.18)}
-.waevo-internal-page.google-page .settings-hero h1{font-size:1.8rem}
-.waevo-internal-page.google-page .settings-hero p{color:#5f6368}
-.google-cse-frame{width:100%;height:calc(100dvh - 230px);min-height:340px;box-sizing:border-box;overflow:auto;background:#fff;color:#202124;border:1px solid #e2e6ec;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(15,23,42,.10)}
-.google-cse-frame .gsc-control-cse{width:100%;box-sizing:border-box;background:transparent!important;border:0!important;padding:8px!important}
-.google-cse-frame .gsc-control-wrapper-cse{width:100%;max-width:100%}
-.google-cse-frame .gsc-results-wrapper-overlay{max-width:100%}
-@media(max-width:768px){
-    .waevo-internal-page.google-page{padding:12px 8px}
-    .waevo-internal-page.google-page .settings-hero{margin-bottom:10px}
-    .waevo-internal-page.google-page .settings-hero-icon{width:44px;height:44px;font-size:20px;margin-bottom:6px}
-    .waevo-internal-page.google-page .settings-hero h1{font-size:1.5rem}
-    .google-cse-frame{height:calc(100dvh - 220px);min-height:300px;padding:6px;border-radius:10px}
-    .google-cse-frame .gsc-control-cse{padding:4px!important}
 }
 /* Marco del navegador: tamaño estable y sin desbordes */
 .browser-chrome{flex:0 0 auto;width:100%;min-width:0}
@@ -408,18 +385,6 @@ iframe.browser-view.active{display:block}
 .viewport-container{flex:1 1 0;width:100%;min-width:0;min-height:0;overflow:hidden;isolation:isolate}
 iframe.browser-view{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box}
 .waevo-internal-page{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;overscroll-behavior:contain}
-/* La búsqueda integrada ocupa el espacio real del marco, no el alto total de la ventana */
-.waevo-internal-page.google-page{display:flex;flex-direction:column;overflow:hidden;padding:clamp(12px,2vw,26px);background:linear-gradient(180deg,#f6f8fb,#edf1f6);color:#202124}
-.waevo-internal-page.google-page .google-search-wrap{display:flex;flex:1 1 auto;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;max-width:1360px;margin:0 auto;overflow:hidden}
-.waevo-internal-page.google-page .settings-hero{flex:0 0 auto;margin-bottom:14px}
-.waevo-internal-page.google-page .settings-hero-icon{width:54px;height:54px;margin-bottom:10px;border-radius:16px;font-size:24px;box-shadow:0 6px 18px rgba(0,100,255,.18)}
-.waevo-internal-page.google-page .settings-hero h1{font-size:1.8rem}
-.waevo-internal-page.google-page .settings-hero p{color:#5f6368}
-.waevo-internal-page.google-page .google-cse-frame{flex:1 1 0;height:auto;min-height:0;box-sizing:border-box;overflow:auto;background:#fff;color:#202124;border:1px solid #e2e6ec;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(15,23,42,.10)}
-.waevo-internal-page.google-page #waevo-google-cse{flex:1 1 0;width:100%;height:auto;min-height:0;box-sizing:border-box;overflow-x:hidden}
-.google-cse-frame .gsc-control-cse{width:100%;box-sizing:border-box;background:transparent!important;border:0!important;padding:8px!important}
-.google-cse-frame .gsc-control-wrapper-cse{width:100%;max-width:100%}
-.google-cse-frame .gsc-results-wrapper-overlay{max-width:100%}
 @media(max-width:768px){
     .tabs-bar{height:42px;flex-basis:42px;padding:0 8px}
     .tab{min-width:112px;max-width:180px;padding:9px 10px}
@@ -428,12 +393,6 @@ iframe.browser-view{position:absolute;inset:0;width:100%;height:100%;box-sizing:
     .icon-btn{width:34px;height:34px}
     .omnibox{height:38px;padding-left:38px;padding-right:38px;font-size:12.5px}
     .search-tools-bar{height:38px;flex-basis:38px;padding:0 14px;gap:18px;overflow-x:auto}
-    .waevo-internal-page.google-page{padding:10px 8px}
-    .waevo-internal-page.google-page .settings-hero{margin-bottom:10px}
-    .waevo-internal-page.google-page .settings-hero-icon{width:44px;height:44px;font-size:20px;margin-bottom:6px}
-    .waevo-internal-page.google-page .settings-hero h1{font-size:1.5rem}
-    .waevo-internal-page.google-page .google-cse-frame{padding:6px;border-radius:10px}
-    .google-cse-frame .gsc-control-cse{padding:4px!important}
 }
 /* Tarjeta adaptable para el reproductor e inserciones oficiales de TikTok */
 .waevo-internal-page.tiktok-page{overflow:auto;padding:clamp(16px,3vw,36px);background:radial-gradient(circle at 15% 0%,rgba(0,229,255,.10),transparent 42%),radial-gradient(circle at 100% 100%,rgba(255,45,107,.10),transparent 45%),#09090e}
@@ -608,7 +567,7 @@ body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
         <input type="text" class="start-search" id="start-search-input" placeholder="Busca en la web sin límites..." onkeypress="if(event.key==='Enter') browser.navigate(this.value)">
         <div class="quick-links">
             <div class="q-link" onclick="browser.navigate('https://101games.io')"><i class="fas fa-gamepad q-icon" style="color:#00e5ff"></i><span class="q-text">101games</span></div>
-            <div class="q-link" onclick="browser.openGoogleFullscreen()"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
+            <div class="q-link" onclick="browser.openGooglePublic()"><i class="fab fa-google q-icon" style="color:#4285f4"></i><span class="q-text">Google</span></div>
             <div class="q-link" onclick="browser.navigate('https://es.wikipedia.org')"><i class="fab fa-wikipedia-w q-icon" style="color:#ffffff"></i><span class="q-text">Wikipedia</span></div>
             <div class="q-link" onclick="browser.navigate('https://web.cloudmoonapp.com/')"><i class="fas fa-cloud q-icon" style="color:#54d6ff"></i><span class="q-text">CloudMoon</span></div>
         </div>
@@ -652,7 +611,7 @@ body.game-mode .game-mode-exit:hover{background:rgba(255,45,107,.88)}
     <div class="drawer-header"><h3><i class="fas fa-cog"></i> Menú Waevo</h3><button class="icon-btn" onclick="floatingPanel.close()"><i class="fas fa-times"></i></button></div>
     <div class="drawer-content">
         <div class="drawer-section-title">Navegación</div>
-        <button class="drawer-btn" onclick="floatingPanel.close();browser.openGoogleFullscreen()"><i class="fab fa-google" style="color:#4285f4"></i> Google grande</button>
+        <button class="drawer-btn" onclick="floatingPanel.close();browser.openGooglePublic()"><i class="fab fa-google" style="color:#4285f4"></i> Google</button>
         <button class="drawer-btn" onclick="floatingPanel.close();browser.newTab()"><i class="fas fa-plus"></i> Nueva pestaña</button>
         <button class="drawer-btn" onclick="floatingPanel.close();ui.togglePanel('history')"><i class="fas fa-clock-rotate-left"></i> Historial</button>
         <button class="drawer-btn" onclick="floatingPanel.close();ui.togglePanel('updates')"><i class="fas fa-bolt"></i> Actualizaciones</button>
@@ -833,7 +792,6 @@ const proxySystem = {
 };
 
 /* ═══════ SEARCH ENGINES — 16 total, Google por defecto ═══════ */
-const WAEVO_GOOGLE_CSE_ID='752995ae55f6c4fdd';
 const searchEngines = {
     google:{
         name:'Google',emoji:'🔍',
@@ -1175,34 +1133,26 @@ class BrowserEngine {
             }catch(e){}
         },1000);
     }
-    _isGoogleSearchRequest(url){
+    _isGooglePublicUrl(url){
         try{
             const u=new URL(url);
             const host=u.hostname.toLowerCase();
-            const googleHost=/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host);
-            return googleHost&&(u.pathname==='/'||u.pathname==='/search'||u.pathname.startsWith('/maps/search/'))
+            return /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)
         }catch(e){return false}
     }
-    _googleSearchRoute(url){
-        let query='',mode='web';
+    openGooglePublic(url='https://www.google.com/'){
+        let target='https://www.google.com/';
         try{
-            const u=new URL(url);
-            query=u.searchParams.get('q')||'';
-            if(u.searchParams.get('tbm')==='isch')mode='images';
-            if(u.pathname.startsWith('/maps/search/')){
-                const path=u.pathname.slice('/maps/search/'.length).split('/')[0];
-                if(path)query=decodeURIComponent(path)
-            }
-        }catch(e){}
-        return 'waevobrowser://google-search?q='+encodeURIComponent(query)+'&mode='+mode
+            const parsed=new URL(url,target);
+            if(!/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(parsed.hostname.toLowerCase()))throw new Error('URL no es de Google');
+            target=parsed.href;
+        }catch(e){ui.showToast('No se pudo abrir Google');return}
+        window.open(target,'_blank','noopener,noreferrer');
     }
     _isTikTokUrl(url){
         try{const host=new URL(url).hostname.toLowerCase();return host==='tiktok.com'||host.endsWith('.tiktok.com')}catch(e){return false}
     }
     _tiktokInternalRoute(url){return 'waevobrowser://tiktok?url='+encodeURIComponent(url)}
-    openGoogleFullscreen(){
-        this.navigate('waevobrowser://google-search');
-    }
     openGame(url){
         this.newTab(url);
         this.toggleGameMode(true);
@@ -1319,8 +1269,8 @@ class BrowserEngine {
             title=q;
         }
         url=this._unwrapGoogleRedirect(url);
-        if(this._isGoogleSearchRequest(url)){
-            this.navigate(this._googleSearchRoute(url));
+        if(this._isGooglePublicUrl(url)){
+            this.openGooglePublic(url);
             return
         }
         if(this._isTikTokUrl(url)){url=this._tiktokInternalRoute(url);title='TikTok'}
@@ -1352,8 +1302,8 @@ class BrowserEngine {
         }
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
-        if(this._isGoogleSearchRequest(url)){
-            this.navigate(this._googleSearchRoute(url));
+        if(this._isGooglePublicUrl(url)){
+            this.openGooglePublic(url);
             return
         }
         if(this._isTikTokUrl(url)){this.navigate(this._tiktokInternalRoute(url));return}
@@ -1368,8 +1318,8 @@ class BrowserEngine {
         return url.includes('duckduckgo.com') || url.includes('bing.com/search') || url.includes('brave.com/search') || url.includes('google.com/search') || url.includes('yahoo.com/search') || url.includes('yandex.com/search') || url.includes('ecosia.org/search') || url.includes('qwant.com') || url.includes('startpage.com') || url.includes('searx.') || url.includes('mojeek.com/search') || url.includes('baidu.com/s') || url.includes('ask.com/web') || url.includes('aol.com/aol/search') || url.includes('lycos.com') || url.includes('swisscows.com')
     }
     loadUrlIntoFrame(url,title,raw){
-        if(this._isGoogleSearchRequest(url)){
-            this.navigate(this._googleSearchRoute(url));
+        if(this._isGooglePublicUrl(url)){
+            this.openGooglePublic(url);
             return
         }
         const t=this.tabs.find(t=>t.id===this.activeTabId);
@@ -1384,6 +1334,10 @@ class BrowserEngine {
             document.getElementById('url-input').value=url;
             this.renderTabs();
             this.updateNavButtons();
+            return;
+        }
+        if(this._isGooglePublicUrl(url)){
+            this.openGooglePublic(url);
             return;
         }
         this._hideInternalPage();
@@ -1511,6 +1465,11 @@ class BrowserEngine {
     goHome(){
         const t=this.tabs.find(t=>t.id===this.activeTabId);
         if(!t)return;
+        const homeUrl=localStorage.getItem('waevo_home_url')||'about:start';
+        if(this._isGooglePublicUrl(homeUrl)){
+            this.openGooglePublic(homeUrl);
+            return;
+        }
         t.history=t.history.slice(0,t.historyIndex+1);
         t.history.push('about:start');
         t.historyIndex++;
@@ -1564,18 +1523,13 @@ class BrowserEngine {
         const viewport=document.getElementById('viewport');
         const page=document.createElement('div');
         page.id='waevo-internal-page';
-        page.className='waevo-internal-page active'+(url.split('?')[0]==='waevobrowser://google-search'?' google-page':'')+(url.split('?')[0]==='waevobrowser://tiktok'?' tiktok-page':'');
+        page.className='waevo-internal-page active'+(url.split('?')[0]==='waevobrowser://tiktok'?' tiktok-page':'');
         const cleanUrl=url.split('?')[0];
-        let googleQuery='',googleMode='web',tiktokTarget='';
+        let tiktokTarget='';
         if(cleanUrl==='waevobrowser://settings'){
             page.innerHTML=this._renderSettingsPage();
         } else if(cleanUrl==='waevobrowser://about'){
             page.innerHTML=this._renderAboutPage();
-        } else if(cleanUrl==='waevobrowser://google-search'){
-            const params=new URLSearchParams(url.split('?')[1]||'');
-            googleQuery=params.get('q')||'';
-            googleMode=params.get('mode')==='images'?'images':'web';
-            page.innerHTML=this._renderGoogleSearchPage(googleQuery,googleMode);
         } else if(cleanUrl==='waevobrowser://tiktok'){
             const params=new URLSearchParams(url.split('?')[1]||'');
             tiktokTarget=params.get('url')||'https://www.tiktok.com/';
@@ -1584,7 +1538,6 @@ class BrowserEngine {
             page.innerHTML=`<div class="settings-wrap"><div class="settings-hero"><div class="settings-hero-icon"><i class="fas fa-exclamation-triangle"></i></div><h1>Página no encontrada</h1><p>${escapeHtml(url)} no existe.</p></div></div>`;
         }
         viewport.appendChild(page);
-        if(cleanUrl==='waevobrowser://google-search')this._mountGoogleCse(googleQuery,googleMode);
         if(cleanUrl==='waevobrowser://tiktok')this._mountTikTokPage(tiktokTarget);
         this._bindInternalPageEvents();
     }
@@ -1612,51 +1565,6 @@ class BrowserEngine {
         const page=document.getElementById('waevo-internal-page');if(!page||!page.querySelector('.tiktok-embed'))return;
         const script=document.createElement('script');script.async=true;script.src='https://www.tiktok.com/embed.js';page.appendChild(script);
     }
-    _renderGoogleSearchPage(query,mode){
-        const cxId=(localStorage.getItem('waevo_google_cse_id')||WAEVO_GOOGLE_CSE_ID).trim();
-        const queryText=query?`<p>Resultados para: <b>${escapeHtml(query)}</b></p>`:'<p>Busca en la web desde una pestana de Waevo</p>';
-        const content=cxId
-            ? `<div id="waevo-google-cse" class="google-cse-frame"></div>`
-            : `<div class="settings-block"><h2 class="settings-block-title"><i class="fab fa-google"></i> Configura Google integrado</h2><p class="settings-block-desc">Para mostrar resultados dentro de Waevo, crea un motor de Google Programmable Search Engine y pega aqui su ID CX. La pagina normal de Google no permite incrustarse dentro de un iframe.</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="settings-action-btn primary" onclick="browser.openSettings()"><i class="fas fa-sliders"></i> Abrir configuracion</button><a class="settings-action-btn" href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">Crear buscador Google</a></div></div>`;
-        return `<div class="settings-wrap google-search-wrap"><div class="settings-hero"><div class="settings-hero-icon"><i class="fab fa-google"></i></div><h1>Google</h1>${queryText}</div>${content}</div>`;
-    }
-    _mountGoogleCse(query,mode){
-        const cxId=(localStorage.getItem('waevo_google_cse_id')||WAEVO_GOOGLE_CSE_ID).trim();
-        const container=document.getElementById('waevo-google-cse');
-        if(!cxId||!container)return;
-        const render=()=>{
-            if(!container.isConnected)return;
-            const api=window.google&&window.google.search&&window.google.search.cse&&window.google.search.cse.element;
-            if(!api)throw new Error('Google Search Element no disponible');
-            const gname='waevoCse'+Date.now()+Math.floor(Math.random()*1000);
-            const attributes={linkTarget:'_blank',webSearchResultSetSize:'large'};
-            if(mode==='images'){attributes.enableImageSearch=true;attributes.defaultToImageSearch=true}
-            api.render({div:container,tag:'search',gname,attributes});
-            const element=api.getElement(gname);
-            if(query&&element&&typeof element.execute==='function')element.execute(query);
-            this._bindGoogleResultLinks(container);
-        };
-        if(window.google&&window.google.search&&window.google.search.cse&&window.google.search.cse.element){
-            try{render()}catch(e){container.innerHTML='<p>No se pudo mostrar la busqueda de Google.</p>'}
-            return;
-        }
-        if(!window._waevoCsePromise){
-            window.__gcse=window.__gcse||{};
-            window.__gcse.parsetags='explicit';
-            window._waevoCsePromise=new Promise((resolve,reject)=>{
-                window.__gcse.initializationCallback=()=>resolve();
-                const script=document.createElement('script');
-                script.async=true;
-                script.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(cxId);
-                script.onerror=()=>reject(new Error('No se pudo cargar Google Programmable Search'));
-                document.head.appendChild(script);
-            });
-        }
-        window._waevoCsePromise.then(render).catch(()=>{
-            window._waevoCsePromise=null;
-            if(container.isConnected)container.innerHTML='<p>No se pudo cargar Google. Comprueba la conexion y el ID CX.</p>';
-        });
-    }
     _unwrapGoogleRedirect(value){
         let current=String(value||'').trim();
         for(let i=0;i<3;i++){
@@ -1669,26 +1577,11 @@ class BrowserEngine {
         }
         return current;
     }
-    _bindGoogleResultLinks(container){
-        if(container.dataset.waevoLinksBound)return;
-        container.dataset.waevoLinksBound='1';
-        container.addEventListener('click',event=>{
-            const link=event.target.closest('a.gs-title, .gs-title a');
-            if(!link)return;
-            const raw=link.getAttribute('data-cturl')||link.getAttribute('data-url')||link.href;
-            const target=this._unwrapGoogleRedirect(raw);
-            if(!target||!/^https?:/i.test(target))return;
-            event.preventDefault();
-            event.stopPropagation();
-            this.navigate(target);
-        },true);
-    }
     _renderSettingsPage(){
         const engine=getSearchEngine();
         const proxyOn=proxySystem._enabled;
         const homeUrl=localStorage.getItem('waevo_home_url')||'about:start';
         const showFavicons=getShowFavicons();
-        const googleCseId=localStorage.getItem('waevo_google_cse_id')||WAEVO_GOOGLE_CSE_ID;
         const enginesHtml=Object.entries(searchEngines).map(([key,cfg])=>
             `<option value="${key}" ${engine===key?'selected':''}>${cfg.emoji} ${escapeHtml(cfg.name)}</option>`
         ).join('');
@@ -1724,18 +1617,6 @@ class BrowserEngine {
                 </div>
             </div>
 
-            <div class="settings-block">
-                <h2 class="settings-block-title"><i class="fab fa-google"></i> Google integrado</h2>
-                <p class="settings-block-desc">Google bloquea la carga de google.com en un iframe. Waevo integra los resultados mediante el elemento oficial de Programmable Search, sin el error de X-Frame-Options.</p>
-                <div class="settings-row">
-                    <div class="settings-row-info">
-                        <div class="settings-row-title">ID del buscador (CX)</div>
-                        <div class="settings-row-desc">Crea un buscador de web completa en Google y pega aqui su ID.</div>
-                    </div>
-                    <input class="settings-select" id="set-google-cse-id" type="text" value="${escapeHtml(googleCseId)}" placeholder="Ejemplo: 123456789012345678901:abcdefg">
-                    <button class="settings-action-btn primary" id="save-google-cse-id"><i class="fas fa-save"></i> Guardar</button>
-                </div>
-            </div>
             <div class="settings-block">
                 <h2 class="settings-block-title"><i class="fas fa-shield-halved"></i> Privacidad y seguridad</h2>
                 <p class="settings-block-desc">Controla cómo se gestionan tus datos y tu navegación.</p>
@@ -1843,14 +1724,6 @@ class BrowserEngine {
         };
         const tikTokOpen=document.querySelector('#waevo-internal-page [data-tiktok-open]');
         if(tikTokOpen)tikTokOpen.onclick=()=>window.open(tikTokOpen.dataset.url,'_blank','noopener,noreferrer');
-        const cseSave=document.getElementById('save-google-cse-id');
-        if(cseSave)cseSave.onclick=()=>{
-            const input=document.getElementById('set-google-cse-id');
-            const cxId=input?input.value.trim():'';
-            if(cxId)localStorage.setItem('waevo_google_cse_id',cxId);
-            else localStorage.removeItem('waevo_google_cse_id');
-            ui.showToast(cxId?'ID de Google guardado. Recarga Waevo si ya habia una busqueda abierta.':'ID de Google eliminado.');
-        };
         const homeSel=document.getElementById('set-home-url');
         if(homeSel)homeSel.onchange=()=>{
             localStorage.setItem('waevo_home_url',homeSel.value);
